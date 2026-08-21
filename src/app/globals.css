@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ===== SHOVA BRIDAL THEME ===== */
+:root {
+  /* Core bridal palette */
+  --ivory: #FCF9F2;
+  --ivory-warm: #F5EFE3;
+  --brown-deep: #2D2424;
+  --brown-soft: #4A3F3F;
+  --brown-muted: #6B5E5E;
+  --gold: #C5A059;
+  --gold-light: #D4B76A;
+  --gold-dark: #A8863E;
+  --gold-glow: rgba(197, 160, 89, 0.15);
+  --blush: #F2E0D6;
+  --blush-soft: #F8F0EB;
+  --rose: #C4736E;
+  --cream: #FFF8F0;
+
+  /* System tokens */
+  --radius: 0.5rem;
+  --background: var(--ivory);
+  --foreground: var(--brown-deep);
+  --card: #FFFFFF;
+  --card-foreground: var(--brown-deep);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--brown-deep);
+  --primary: var(--brown-deep);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--ivory-warm);
+  --secondary-foreground: var(--brown-deep);
+  --muted: var(--ivory-warm);
+  --muted-foreground: var(--brown-muted);
+  --accent: var(--gold);
+  --accent-foreground: var(--brown-deep);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #E8DFD3;
+  --input: #E8DFD3;
+  --ring: var(--gold);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-ivory: var(--ivory);
+  --color-ivory-warm: var(--ivory-warm);
+  --color-brown-deep: var(--brown-deep);
+  --color-brown-soft: var(--brown-soft);
+  --color-brown-muted: var(--brown-muted);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+  --color-blush: var(--blush);
+  --color-blush-soft: var(--blush-soft);
+  --color-rose: var(--rose);
+  --color-cream: var(--cream);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-ivory text-brown-deep;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: var(--gold-glow);
+    color: var(--brown-deep);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ivory);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-dark);
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Gold shimmer keyframe for CTA pulse */
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.4); }
+  50% { box-shadow: 0 0 20px 4px rgba(197, 160, 89, 0.2); }
+}
+
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-gold-pulse {
+  animation: goldPulse 3s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: floatUp 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Gallery image hover */
+.gallery-item {
+  filter: saturate(0.8) brightness(0.95);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.gallery-item:hover {
+  filter: saturate(1.1) brightness(1.05);
+  transform: scale(1.03);
+}
+
+/* Elegant divider */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* Trust bar scroll */
+@keyframes scrollLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-scroll-left {
+  animation: scrollLeft 25s linear infinite;
+}
+
+/* Calendar booked date */
+.date-booked {
+  text-decoration: line-through;
+  color: var(--brown-muted);
+  opacity: 0.5;
+}
+
+.date-available {
+  color: var(--brown-deep);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.date-available:hover {
+  background-color: var(--gold-glow);
+  border-radius: 8px;
+}
+
+.date-selected {
+  background-color: var(--gold);
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.date-past {
+  color: var(--brown-muted);
+  opacity: 0.3;
+  cursor: default;
+}

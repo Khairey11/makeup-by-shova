@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  name      String
+  whatsapp  String
+  date      String
+  venue     String
+  package   String
+  status    String   @default("pending") // pending, confirmed, held
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

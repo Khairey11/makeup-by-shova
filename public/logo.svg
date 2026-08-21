@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#C5A059;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#B8860B;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Elegant interlocking S and M monogram -->
+  <path d="M100 20 C65 20 40 45 40 75 C40 95 52 110 68 115 L68 115 C52 120 40 135 40 155 C40 175 55 185 75 185 C85 185 92 180 97 172 L100 167 L103 172 C108 180 115 185 125 185 C145 185 160 175 160 155 C160 135 148 120 132 115 L132 115 C148 110 160 95 160 75 C160 45 135 20 100 20 Z" 
+    stroke="url(#goldGrad)" stroke-width="2" fill="none" opacity="0.15"/>
+  <!-- S curve -->
+  <path d="M118 35 C90 35 70 50 70 72 C70 88 80 96 95 100" 
+    stroke="url(#goldGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Brush stroke tail of S -->
+  <path d="M95 100 C88 102 78 108 72 118" 
+    stroke="url(#goldGrad)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <!-- M -->
+  <path d="M82 100 L82 165 L100 135 L118 165 L118 100" 
+    stroke="url(#goldGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle brush stroke accent -->
+  <path d="M60 90 C65 85 70 88 68 93" stroke="url(#goldGrad)" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M140 110 C135 115 130 112 132 107" stroke="url(#goldGrad)" stroke-width="1" fill="none" opacity="0.4"/>
+</svg>
