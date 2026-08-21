@@ -1,18 +1,22 @@
-import { PrismaClient } from '@prisma/client'
+// Set DATABASE_URL before Prisma loads
+if (!process.env.DATABASE_URL) {
+  process.env.DATABASE_URL = 'file:/tmp/prisma.db';
+}
+
+import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
-}
+  prisma: PrismaClient | undefined;
+};
 
 function createPrismaClient() {
   try {
-    return new PrismaClient()
+    return new PrismaClient();
   } catch {
-    return null
+    return null;
   }
 }
 
-export const db =
-  globalForPrisma.prisma ?? createPrismaClient()
+export const db = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== 'production' && db) globalForPrisma.prisma = db
+if (process.env.NODE_ENV !== 'production' && db) globalForPrisma.prisma = db;
