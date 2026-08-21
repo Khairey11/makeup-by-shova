@@ -1,17 +1,117 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal } from './scroll-reveal';
 import { ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+// ===== NEPALI CALENDAR (Bikram Sambat) =====
+const BS_MONTHS = [
+  'Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin',
+  'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra',
 ];
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const NEPALI_DIGITS = ['\u0966', '\u0967', '\u0968', '\u0969', '\u096A', '\u096B', '\u096C', '\u096D', '\u096E', '\u096F'];
+
+function toNepaliDigit(num: number): string {
+  return num.toString().split('').map(d => NEPALI_DIGITS[parseInt(d)]).join('');
+}
+
+// Approximate BS month start dates (year 2083 BS = 2026-27 AD)
+// Each entry: [bsMonth, bsYear, approx gregorian start as month-1/day]
+// We'll compute dynamically from a known reference point
+const BS_REFERENCE: { bsYear: number; bsMonth: number; bsDay: number; adDate: Date } = {
+  bsYear: 2083, bsMonth: 5, bsDay: 1, // Bhadra 1, 2083 BS
+  adDate: new Date(2026, 7, 17),   // Aug 17, 2026
+};
+
+// Approximate days per BS month (varies 28-32)
+const BS_MONTH_DAYS = [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 29, 31];
+
+function getBsMonthInfo(bsYear: number, bsMonth: number) {
+  // Calculate approximate AD start date for this BS month
+  const refBsTotal = (BS_REFERENCE.bsYear * 12 + BS_REFERENCE.bsMonth);
+  const targetBsTotal = (bsYear * 12 + bsMonth);
+  const monthDiff = targetBsTotal - refBsTotal;
+
+  let daysDiff = 0;
+  let sign = 1;
+  let startM = BS_REFERENCE.bsMonth;
+  let startY = BS_REFERENCE.bsYear;
+
+  if (monthDiff >= 0) {
+    for (let i = 0; i < monthDiff; i++) {
+      daysDiff += BS_MONTH_DAYS[(startM - 1 + i) % 12];
+    }
+  } else {
+    for (let i = 0; i < -monthDiff; i++) {
+      daysDiff -= BS_MONTH_DAYS[(startM - 2 - i + 12) % 12];
+    }
+  }
+
+  const startDate = new Date(BS_REFERENCE.adDate);
+  startDate.setDate(startDate.getDate() + daysDiff);
+
+  const daysInMonth = BS_MONTH_DAYS[(bsMonth - 1) % 12];
+  const firstDayOfWeek = startDate.getDay(); // 0=Sun
+
+  return { startDate, daysInMonth, firstDayOfWeek };
+}
+
+function adToBs(adDate: Date): { bsYear: number; bsMonth: number; bsDay: number; bsMonthName: string } {
+  // Find the current BS date from AD date
+  // Start from reference and walk forward
+  const adTime = adDate.getTime();
+  const refTime = BS_REFERENCE.adDate.getTime();
+
+  if (adTime >= refTime) {
+    const daysDiff = Math.floor((adTime - refTime) / (1000 * 60 * 60 * 24));
+    let bsDay = BS_REFERENCE.bsDay + daysDiff;
+    let bsMonth = BS_REFERENCE.bsMonth;
+    let bsYear = BS_REFERENCE.bsYear;
+
+    while (bsDay > BS_MONTH_DAYS[(bsMonth - 1) % 12]) {
+      bsDay -= BS_MONTH_DAYS[(bsMonth - 1) % 12];
+      bsMonth++;
+      if (bsMonth > 12) {
+        bsMonth = 1;
+        bsYear++;
+      }
+    }
+    return {
+      bsYear,
+      bsMonth,
+      bsDay,
+      bsMonthName: BS_MONTHS[bsMonth - 1],
+    };
+  } else {
+    const daysDiff = Math.floor((refTime - adTime) / (1000 * 60 * 60 * 24));
+    let bsDay = BS_REFERENCE.bsDay - daysDiff;
+    let bsMonth = BS_REFERENCE.bsMonth;
+    let bsYear = BS_REFERENCE.bsYear;
+
+    while (bsDay < 1) {
+      bsMonth--;
+      if (bsMonth < 1) {
+        bsMonth = 12;
+        bsYear--;
+      }
+      bsDay += BS_MONTH_DAYS[(bsMonth - 1) % 12];
+    }
+    return {
+      bsYear,
+      bsMonth,
+      bsDay,
+      bsMonthName: BS_MONTHS[bsMonth - 1],
+    };
+  }
+}
+
+// ===== COMPONENT =====
+
+const WEEKDAYS = ['आइत', 'सोम', 'मंगल', 'बुध', 'बिहि', 'शुक्र', 'शनि'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const packageOptions = [
   'The Itahari Bride (NPR 8,500)',
@@ -19,33 +119,27 @@ const packageOptions = [
   'The Complete Shova Experience (NPR 15,000)',
 ];
 
-// Simulated booked dates for demo
 function getBookedDates(): Set<string> {
   const today = new Date();
   const booked = new Set<string>();
-  // Add some random booked dates in the next 2 months
   for (let i = 0; i < 8; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() + Math.floor(Math.random() * 60) + 3);
-    if (d.getDay() !== 0) { // Not Sunday
+    if (d.getDay() !== 0) {
       booked.add(d.toISOString().split('T')[0]);
     }
   }
   return booked;
 }
 
-function getDaysInMonth(year: number, month: number) {
-  return new Date(year, month + 1, 0).getDate();
-}
-
-function getFirstDayOfMonth(year: number, month: number) {
-  return new Date(year, month, 1).getDay();
-}
-
 export function Booking() {
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  // Get today's BS date
+  const todayBs = useMemo(() => adToBs(new Date()), []);
+
+  const [currentBsMonth, setCurrentBsMonth] = useState(todayBs.bsMonth);
+  const [currentBsYear, setCurrentBsYear] = useState(todayBs.bsYear);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedBsLabel, setSelectedBsLabel] = useState('');
   const [bookedDates, setBookedDates] = useState<Set<string>>(new Set());
   const [step, setStep] = useState<'calendar' | 'form' | 'success'>('calendar');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,86 +160,85 @@ export function Booking() {
         }
       })
       .catch(() => {
-        // Fallback to simulated dates
         setBookedDates(getBookedDates());
       });
   }, []);
 
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
-  const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-  const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const { startDate: monthStartDate, daysInMonth, firstDayOfWeek } = useMemo(
+    () => getBsMonthInfo(currentBsYear, currentBsMonth),
+    [currentBsYear, currentBsMonth]
+  );
+
+  // Build array of AD dates for each BS day in this month
+  const bsDays = useMemo(() => {
+    const days = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const adDate = new Date(monthStartDate);
+      adDate.setDate(adDate.getDate() + (d - 1));
+      const adStr = adDate.toISOString().split('T')[0];
+      const dayOfWeek = adDate.getDay();
+      const bs = adToBs(adDate);
+      days.push({
+        bsDay: d,
+        adDate: adStr,
+        dayOfWeek,
+        bsLabel: `${BS_MONTHS[currentBsMonth - 1]} ${toNepaliDigit(d)}, ${toNepaliDigit(currentBsYear)} BS`,
+      });
+    }
+    return days;
+  }, [monthStartDate, daysInMonth, currentBsMonth, currentBsYear]);
 
   const prevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear((y) => y - 1);
+    if (currentBsMonth === 1) {
+      setCurrentBsMonth(12);
+      setCurrentBsYear((y) => y - 1);
     } else {
-      setCurrentMonth((m) => m - 1);
+      setCurrentBsMonth((m) => m - 1);
     }
   };
 
   const nextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear((y) => y + 1);
+    if (currentBsMonth === 12) {
+      setCurrentBsMonth(1);
+      setCurrentBsYear((y) => y + 1);
     } else {
-      setCurrentMonth((m) => m + 1);
+      setCurrentBsMonth((m) => m + 1);
     }
   };
 
-  const handleDateSelect = (day: number) => {
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    if (bookedDates.has(dateStr) || dateStr < todayStr) return;
-    setSelectedDate(dateStr);
+  const handleDateSelect = (day: { bsDay: number; adDate: string; dayOfWeek: number; bsLabel: string }) => {
+    if (bookedDates.has(day.adDate) || day.adDate < todayStr) return;
+    setSelectedDate(day.adDate);
+    setSelectedBsLabel(day.bsLabel);
     setStep('form');
   };
 
   const handleSubmit = useCallback(async () => {
     if (!formData.name || !formData.whatsapp || !formData.venue || !selectedDate) {
-      toast({
-        title: 'Please fill in all fields',
-        variant: 'destructive',
-      });
+      toast({ title: 'Please fill in all fields', variant: 'destructive' });
       return;
     }
-
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          date: selectedDate,
-          package: formData.package,
-        }),
+        body: JSON.stringify({ ...formData, date: selectedDate, package: formData.package }),
       });
-
       if (res.ok) {
         setStep('success');
         setBookedDates((prev) => new Set([...prev, selectedDate!]));
       } else {
-        throw new Error('Failed to submit');
+        throw new Error('Failed');
       }
     } catch {
-      toast({
-        title: 'Something went wrong. Please try WhatsApp instead.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Something went wrong. Please try WhatsApp instead.', variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
   }, [formData, selectedDate, toast]);
-
-  const selectedDateFormatted = selectedDate
-    ? new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : '';
 
   return (
     <section id="booking" className="py-20 sm:py-28 px-6 sm:px-10 lg:px-20 bg-brown-deep text-ivory">
@@ -159,8 +252,7 @@ export function Booking() {
               Let&rsquo;s Lock In Your <span className="italic">Big Day</span>
             </h2>
             <p className="font-[family-name:var(--font-inter)] text-sm text-ivory/60 max-w-md mx-auto leading-relaxed">
-              I only take one bride per day to ensure my absolute dedication to your
-              look. Once a date is booked, it is closed.
+              I only take one bride per day to ensure my absolute dedication to your look. Once a date is booked, it is closed.
             </p>
           </div>
         </ScrollReveal>
@@ -175,33 +267,44 @@ export function Booking() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                 >
-                  {/* Calendar header */}
+                  {/* Calendar header with BS month */}
                   <div className="flex items-center justify-between mb-8">
                     <button
                       onClick={prevMonth}
-                      className="p-2 hover:bg-ivory/5 rounded-full transition-colors"
+                      className="p-2 hover:bg-ivory/10 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       aria-label="Previous month"
                     >
-                      <ChevronLeft className="h-5 w-5 text-ivory/60" />
+                      <ChevronLeft className="h-5 w-5 text-gold" />
                     </button>
-                    <h3 className="font-[family-name:var(--font-cormorant)] text-xl sm:text-2xl font-medium">
-                      {MONTHS[currentMonth]} {currentYear}
-                    </h3>
+                    <div className="text-center">
+                      <h3 className="font-[family-name:var(--font-cormorant)] text-2xl sm:text-3xl font-medium text-ivory">
+                        {BS_MONTHS[currentBsMonth - 1]}
+                      </h3>
+                      <p className="font-[family-name:var(--font-inter)] text-xs text-ivory/40 mt-1">
+                        {toNepaliDigit(currentBsYear)} BS
+                      </p>
+                    </div>
                     <button
                       onClick={nextMonth}
-                      className="p-2 hover:bg-ivory/5 rounded-full transition-colors"
+                      className="p-2 hover:bg-ivory/10 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                       aria-label="Next month"
                     >
-                      <ChevronRight className="h-5 w-5 text-ivory/60" />
+                      <ChevronRight className="h-5 w-5 text-gold" />
                     </button>
                   </div>
 
-                  {/* Weekday headers */}
+                  {/* English month reference */}
+                  <p className="text-center font-[family-name:var(--font-inter)] text-[11px] text-ivory/30 mb-6">
+                    {monthStartDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  </p>
+
+                  {/* Weekday headers - Nepali with English tooltip */}
                   <div className="grid grid-cols-7 gap-1 mb-2">
-                    {WEEKDAYS.map((day) => (
+                    {WEEKDAYS.map((day, i) => (
                       <div
-                        key={day}
-                        className="text-center font-[family-name:var(--font-inter)] text-[10px] tracking-widest uppercase text-ivory/30 py-2"
+                        key={i}
+                        className="text-center font-[family-name:var(--font-inter)] text-sm py-2 text-gold/60"
+                        title={WEEKDAYS_EN[i]}
                       >
                         {day}
                       </div>
@@ -210,46 +313,52 @@ export function Booking() {
 
                   {/* Calendar grid */}
                   <div className="grid grid-cols-7 gap-1">
-                    {Array.from({ length: firstDay }).map((_, i) => (
+                    {Array.from({ length: firstDayOfWeek }).map((_, i) => (
                       <div key={`empty-${i}`} className="aspect-square" />
                     ))}
-                    {Array.from({ length: daysInMonth }).map((_, i) => {
-                      const day = i + 1;
-                      const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                      const isBooked = bookedDates.has(dateStr);
-                      const isPast = dateStr < todayStr;
-                      const isSunday = new Date(currentYear, currentMonth, day).getDay() === 0;
+                    {bsDays.map((day) => {
+                      const isBooked = bookedDates.has(day.adDate);
+                      const isPast = day.adDate < todayStr;
+                      const isSunday = day.dayOfWeek === 0;
+                      const isAvailable = !isPast && !isBooked && !isSunday;
 
                       return (
                         <button
-                          key={day}
-                          disabled={isBooked || isPast || isSunday}
+                          key={day.bsDay}
+                          disabled={!isAvailable}
                           onClick={() => handleDateSelect(day)}
+                          title={`${day.bsLabel} (${WEEKDAYS_EN[day.dayOfWeek]})`}
                           className={`
-                            aspect-square flex items-center justify-center rounded-lg text-sm font-[family-name:var(--font-inter)] transition-all duration-200
-                            ${isPast || isSunday ? 'date-past cursor-default' : ''}
-                            ${isBooked ? 'date-booked cursor-default' : ''}
-                            ${!isPast && !isBooked && !isSunday ? 'date-available hover:bg-gold/20' : ''}
+                            aspect-square flex items-center justify-center rounded-lg text-base font-[family-name:var(--font-inter)] transition-all duration-200 min-h-[44px]
+                            ${isPast || isSunday ? 'text-ivory/15 cursor-default' : ''}
+                            ${isBooked ? 'text-gold/30 line-through cursor-default' : ''}
+                            ${isAvailable ? 'text-ivory/90 hover:bg-gold hover:text-brown-deep cursor-pointer font-medium' : ''}
                           `}
                         >
-                          {day}
+                          {toNepaliDigit(day.bsDay)}
                         </button>
                       );
                     })}
                   </div>
 
                   {/* Legend */}
-                  <div className="flex items-center gap-6 mt-6 pt-6 border-t border-ivory/5">
+                  <div className="flex items-center justify-center gap-6 mt-6 pt-6 border-t border-ivory/5">
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-ivory/30" />
+                      <span className="w-3 h-3 rounded-full border border-ivory/30" />
                       <span className="font-[family-name:var(--font-inter)] text-[11px] text-ivory/40">
                         Available
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-gold" />
+                      <span className="w-3 h-3 rounded-full bg-gold/40" />
                       <span className="font-[family-name:var(--font-inter)] text-[11px] text-ivory/40">
                         Booked
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-ivory/10" />
+                      <span className="font-[family-name:var(--font-inter)] text-[11px] text-ivory/40">
+                        Past/Sunday
                       </span>
                     </div>
                   </div>
@@ -271,9 +380,9 @@ export function Booking() {
                   </button>
 
                   <div className="bg-gold/10 border border-gold/20 rounded-lg p-4 mb-8">
-                    <p className="font-[family-name:var(--font-inter)] text-xs text-gold">
+                    <p className="font-[family-name:var(--font-inter)] text-sm text-gold">
                       <span className="font-semibold">Selected Date:</span>{' '}
-                      {selectedDateFormatted}
+                      {selectedBsLabel}
                     </p>
                     <p className="font-[family-name:var(--font-inter)] text-[11px] text-ivory/40 mt-1">
                       This date is tentatively reserved for you for the next 12 hours.
@@ -303,7 +412,7 @@ export function Booking() {
                         value={formData.whatsapp}
                         onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                         className="w-full bg-ivory/5 border border-ivory/10 rounded-lg px-4 py-3 text-sm font-[family-name:var(--font-inter)] text-ivory placeholder:text-ivory/20 focus:outline-none focus:border-gold/50 transition-colors"
-                        placeholder="98XXXXXXXX"
+                        placeholder="9805352231"
                       />
                     </div>
 
@@ -368,17 +477,17 @@ export function Booking() {
                   <h3 className="font-[family-name:var(--font-cormorant)] text-2xl sm:text-3xl font-medium mb-4">
                     Date Request Received!
                   </h3>
+                  <p className="font-[family-name:var(--font-inter)] text-sm text-ivory/60 leading-relaxed max-w-md mx-auto mb-2">
+                    {selectedBsLabel}
+                  </p>
                   <p className="font-[family-name:var(--font-inter)] text-sm text-ivory/60 leading-relaxed max-w-md mx-auto mb-4">
-                    {selectedDateFormatted} is tentatively reserved for you. Shova
-                    will personally review and WhatsApp you within 2 hours to confirm
-                    your booking.
+                    is tentatively reserved for you. Shova will personally review and WhatsApp you within 2 hours.
                   </p>
                   <p className="font-[family-name:var(--font-inter)] text-xs text-ivory/40 mb-8">
-                    To permanently lock this date, a 20% advance booking fee is required.
-                    Shova will share the eSewa QR code via WhatsApp.
+                    To permanently lock this date, a 20% advance booking fee is required. Shova will share the eSewa QR code via WhatsApp.
                   </p>
                   <a
-                    href={`https://wa.me/9779800000000?text=Hi%20Shova%2C%20I%20just%20booked%20${selectedDate}%20on%20your%20website.%20My%20name%20is%20${encodeURIComponent(formData.name)}.`}
+                    href={`https://wa.me/9779805352231?text=Hi%20Shova%2C%20I%20just%20booked%20${selectedDate}%20(${selectedBsLabel})%20on%20your%20website.%20My%20name%20is%20${encodeURIComponent(formData.name)}.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center px-8 py-4 bg-[#25D366] text-white font-[family-name:var(--font-inter)] text-sm font-semibold tracking-wider uppercase rounded-lg hover:bg-[#1fb855] transition-colors min-h-[48px]"
@@ -391,7 +500,6 @@ export function Booking() {
           </div>
         </ScrollReveal>
 
-        {/* Location note */}
         <ScrollReveal delay={0.3}>
           <p className="text-center font-[family-name:var(--font-inter)] text-xs text-ivory/30 mt-10 leading-relaxed max-w-lg mx-auto">
             Proudly serving brides exclusively within the Itahari metropolitan area.

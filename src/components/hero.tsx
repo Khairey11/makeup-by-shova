@@ -20,9 +20,9 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-brown-deep/40 via-transparent to-brown-deep/20" />
       </div>
 
-      {/* Urgency bar at top */}
+      {/* Urgency bar - below nav, above content */}
       <motion.div
-        className="absolute top-0 left-0 right-0 z-20 bg-gold/90 backdrop-blur-sm"
+        className="relative z-10 bg-gold/90 backdrop-blur-sm"
         initial={{ y: -40 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, delay: 0.5 }}
@@ -35,7 +35,7 @@ export function Hero() {
       </motion.div>
 
       {/* Content */}
-      <div className="relative z-10 px-6 sm:px-10 lg:px-20 max-w-3xl">
+      <div className="relative z-10 px-6 sm:px-10 lg:px-20 max-w-3xl flex-1 flex flex-col justify-center">
         {/* Logo mark */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}

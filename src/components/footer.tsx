@@ -53,7 +53,7 @@ export function Footer() {
             </h4>
             <div className="space-y-2">
               <p className="font-[family-name:var(--font-inter)] text-sm text-ivory/40">
-                WhatsApp: 98XXXXXXXX
+                WhatsApp: 9805352231
               </p>
               <p className="font-[family-name:var(--font-inter)] text-sm text-ivory/40">
                 Location: Itahari, Sunsari

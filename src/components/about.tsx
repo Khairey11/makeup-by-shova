@@ -21,7 +21,7 @@ export function About() {
               <div className="absolute -bottom-4 -right-4 w-full h-full border border-gold/30 rounded-lg -z-10" />
               {/* Experience badge */}
               <div className="absolute -bottom-6 -left-6 bg-gold text-brown-deep px-6 py-4 rounded-lg shadow-lg">
-                <p className="font-[family-name:var(--font-cormorant)] text-3xl font-semibold">5+</p>
+                <p className="font-[family-name:var(--font-cormorant)] text-3xl font-semibold">2+</p>
                 <p className="font-[family-name:var(--font-inter)] text-[10px] tracking-widest uppercase">
                   Years of
                   <br />
@@ -43,7 +43,7 @@ export function About() {
 
               <div className="space-y-5 font-[family-name:var(--font-inter)] text-sm text-brown-soft leading-[1.8]">
                 <p>
-                  For over five years, I have dedicated my life to one thing: making
+                  For over two years, I have dedicated my life to one thing: making
                   brides in Itahari feel like the most beautiful version of themselves
                   on their wedding day. Every brush stroke, every blend, every detail —
                   it all matters to me because I know this day matters to you.

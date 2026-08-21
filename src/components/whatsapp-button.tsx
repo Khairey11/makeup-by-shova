@@ -6,7 +6,7 @@ import { MessageCircle } from 'lucide-react';
 export function WhatsAppButton() {
   return (
     <motion.a
-      href="https://wa.me/9779800000000?text=Hi%20Shova%2C%20I%20found%20your%20website%20and%20want%20to%20check%20if%20you%20are%20available%20for%20my%20wedding%20date%20in%20Itahari."
+      href="https://wa.me/9779805352231?text=Hi%20Shova%2C%20I%20found%20your%20website%20and%20want%20to%20check%20if%20you%20are%20available%20for%20my%20wedding%20date%20in%20Itahari."
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 group"
