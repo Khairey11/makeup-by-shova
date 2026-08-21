@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 
 export function Hero() {
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col justify-center overflow-hidden">
+    <section id="hero" className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-16">
       {/* Background image with overlay */}
       <div className="absolute inset-0 z-0">
         <motion.div

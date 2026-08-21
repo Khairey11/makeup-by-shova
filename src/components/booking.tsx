@@ -12,10 +12,10 @@ const BS_MONTHS = [
   'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra',
 ];
 
-const NEPALI_DIGITS = ['\u0966', '\u0967', '\u0968', '\u0969', '\u096A', '\u096B', '\u096C', '\u096D', '\u096E', '\u096F'];
-
-function toNepaliDigit(num: number): string {
-  return num.toString().split('').map(d => NEPALI_DIGITS[parseInt(d)]).join('');
+// Using regular digits — Devanagari glyphs not available in Inter font.
+// BS month names (Baisakh, Jestha, etc.) + "BS" suffix clearly mark this as Nepali calendar.
+function formatBsDigit(num: number): string {
+  return num.toString();
 }
 
 // Approximate BS month start dates (year 2083 BS = 2026-27 AD)
@@ -184,7 +184,7 @@ export function Booking() {
         bsDay: d,
         adDate: adStr,
         dayOfWeek,
-        bsLabel: `${BS_MONTHS[currentBsMonth - 1]} ${toNepaliDigit(d)}, ${toNepaliDigit(currentBsYear)} BS`,
+        bsLabel: `${BS_MONTHS[currentBsMonth - 1]} ${d}, ${currentBsYear} BS`,
       });
     }
     return days;
@@ -281,7 +281,7 @@ export function Booking() {
                         {BS_MONTHS[currentBsMonth - 1]}
                       </h3>
                       <p className="font-[family-name:var(--font-inter)] text-xs text-ivory/40 mt-1">
-                        {toNepaliDigit(currentBsYear)} BS
+                        {currentBsYear} BS
                       </p>
                     </div>
                     <button
@@ -335,7 +335,7 @@ export function Booking() {
                             ${isAvailable ? 'text-ivory/90 hover:bg-gold hover:text-brown-deep cursor-pointer font-medium' : ''}
                           `}
                         >
-                          {toNepaliDigit(day.bsDay)}
+                          {day.bsDay}
                         </button>
                       );
                     })}
