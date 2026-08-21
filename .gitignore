@@ -30,34 +30,40 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
 
 # vercel
 .vercel
 
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-local-*
-!src/components/local-trust.tsx
-.claude
-.z-ai-config
-*.log
-dev.log
-dev.out.log
-test
-prompt
-
-server.log
 
 # database
-/db/
 *.db
+db/
 
 # uploads
 /upload/
 
 # Skills directory
 /skills/
+
+# Internal scripts
+.zscripts/
+
+# Server config
+Caddyfile
+
+# Examples
+examples/
+
+# Download/screenshots
+/download/
+
+# Tests
+tests/
+
+# Logs
+*.log
