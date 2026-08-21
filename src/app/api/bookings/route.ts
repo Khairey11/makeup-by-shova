@@ -3,6 +3,9 @@ import { db } from '@/lib/db';
 
 export async function GET() {
   try {
+    if (!db) {
+      return NextResponse.json({ bookedDates: [] });
+    }
     const bookings = await db.booking.findMany({
       where: { status: 'confirmed' },
       select: { date: true },
@@ -25,6 +28,11 @@ export async function POST(request: NextRequest) {
         { error: 'All fields are required' },
         { status: 400 }
       );
+    }
+
+    if (!db) {
+      // No database available — accept booking and redirect to WhatsApp
+      return NextResponse.json({ success: true, whatsapp: true });
     }
 
     // Check if date already booked
@@ -52,9 +60,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, booking });
   } catch {
-    return NextResponse.json(
-      { error: 'Failed to create booking' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true, whatsapp: true });
   }
 }
