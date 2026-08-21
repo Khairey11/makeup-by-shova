@@ -1,28 +1,19 @@
-# Work Log - Make Up by Shova Website
-
 ---
 Task ID: 1
-Agent: Main Agent
-Task: Build premium bridal makeup website for Make Up by Shova, Itahari
+Agent: Main
+Task: Fix invisible calendar dates, navbar collision, and push to GitHub
 
 Work Log:
-- Designed and implemented luxury bridal color palette (Ivory #FCF9F2, Gold #C5A059, Deep Brown #2D2424)
-- Created custom SVG monogram logo with interlocking S+M and brush stroke accent
-- Configured Cormorant Garamond (headings) + Inter (body) typography system
-- Built 7 AI-generated bridal images for hero and gallery sections
-- Implemented full booking system with Prisma/SQLite backend
-- Built all page sections: Hero, Trust Bar, Local Trust, Services, Gallery, About, Booking, Footer
-- Added smooth scroll-reveal animations with Framer Motion
-- Implemented interactive calendar booking with date availability tracking
-- Added WhatsApp floating button and mobile sticky CTA
-- Built responsive navigation with mobile hamburger menu
-- Added gallery lightbox with hover effects
-- Verified full end-to-end booking flow (calendar → form → success → WhatsApp)
-- Tested mobile (375x812) and desktop (1440x900) responsiveness
+- Diagnosed calendar date invisibility: Devanagari digit characters (०१२३...) from `toNepaliDigit()` were not rendering because no Devanagari font is installed in the environment (only Inter, Noto Serif SC, Noto Sans SC, DejaVu, etc.)
+- Fixed by replacing Devanagari digit conversion with regular ASCII digits. BS month names (Baisakh, Jestha, etc.) and "BS" suffix already clearly indicate Nepali calendar
+- Fixed navbar/banner collision by adding `pt-16` to hero section to push urgency gold bar below the fixed navigation
+- Verified other previous fixes still in place: experience "2+", WhatsApp 9779805352231, Nepali BS calendar
+- Build succeeds with no errors, dev server returns 200
+- Committed changes locally but CANNOT push to GitHub — no authentication available (no SSH key, no GitHub CLI, no PAT token)
 
 Stage Summary:
-- Complete, production-ready bridal makeup website
-- All sections verified working in browser (Agent Browser)
-- Booking API functional with Prisma SQLite database
-- Mobile-first responsive design confirmed
-- SEO metadata configured for "Bridal Makeup Artist in Itahari"
+- Calendar dates now visible with regular digits on Nepali BS calendar
+- Navbar no longer collides with hero urgency bar
+- Local git commit created: "Fix invisible calendar dates (replace Devanagari digits with regular), fix nav/banner collision"
+- GitHub push requires user to set up authentication (SSH key or PAT)
+- Remote already configured: https://github.com/shovaghimire/makeup-by-shova.git
