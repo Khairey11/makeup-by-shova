@@ -12,9 +12,9 @@ export function About() {
             <div className="relative">
               <div className="aspect-[3/4] rounded-lg overflow-hidden">
                 <img
-                  src="/images/gallery-2.png"
-                  alt="Shova - Bridal Makeup Artist in Itahari"
-                  className="w-full h-full object-cover"
+                  src="/images/shova-portrait.jpg"
+                  alt="Shova Ghimire - Bridal Makeup Artist in Itahari"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               {/* Decorative frame */}
