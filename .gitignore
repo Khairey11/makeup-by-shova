@@ -41,6 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 local-*
+!src/components/local-trust.tsx
 .claude
 .z-ai-config
 *.log
