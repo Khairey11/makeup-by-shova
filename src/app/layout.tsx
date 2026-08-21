@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Shova" }],
   icons: {
-    icon: "/logo.svg",
+    icon: "/images/logo-emblem.png",
   },
   openGraph: {
     title: "Make Up by Shova | Bridal Makeup Artist in Itahari",

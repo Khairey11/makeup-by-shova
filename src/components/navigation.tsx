@@ -37,7 +37,7 @@ export function Navigation() {
       >
         <div className="px-6 sm:px-10 lg:px-20 py-4 flex items-center justify-between">
           <a href="#hero">
-            <LogoFull />
+            <LogoFull dark={!scrolled} />
           </a>
 
           {/* Desktop links */}

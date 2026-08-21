@@ -44,7 +44,7 @@ export function Hero() {
           className="mb-6"
         >
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="" className="h-12 w-12" />
+            <img src="/images/logo-emblem.png" alt="" className="h-12 w-12 rounded-full" />
             <div className="flex flex-col leading-none">
               <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-[0.3em] uppercase text-gold-light">
                 Makeup by

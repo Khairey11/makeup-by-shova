@@ -11,7 +11,7 @@ export function Footer() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <LogoFull />
+            <LogoFull dark />
             <p className="font-[family-name:var(--font-inter)] text-xs text-ivory/40 mt-4 leading-relaxed max-w-xs">
               Itahari&rsquo;s dedicated bridal makeup artist. Flawless, heat-proof
               makeup for your once-in-a-lifetime moment.
